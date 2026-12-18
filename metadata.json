@@ -1,0 +1,6 @@
+{
+  "name": "HocNhanh - Mẹo Học Cấp 3 & Ôn Thi Đại Học AI",
+  "description": "Nền tảng mẹo học cấp 3, kho công thức, ôn thi đại học THPTQG, quản lý thời gian thông minh, hệ thống AI tự động tạo bài viết theo lịch trình và gia sư AI giải bài tập 24/7.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
