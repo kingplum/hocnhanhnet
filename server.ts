@@ -260,6 +260,7 @@ interface GenerateQuizRequestBody {
   topic?: string;
   grade?: string;
   difficulty?: 'foundation' | 'standard' | 'advanced';
+  examMode?: 'thptqg_full' | 'topic_drill';
 }
 
 function parseCookies(header?: string): Record<string, string> {
@@ -1276,21 +1277,69 @@ async function createServer() {
     }
   });
 
-  // 3. AI Mini Mock Exam Generator
+  // 3. AI Authentic THPTQG Mock Exam Generator (Full 3-part 2025-2026 structure or 15-question Topic Drill)
   app.post('/api/ai/generate-quiz', async (req, res) => {
     const body = (req.body || {}) as GenerateQuizRequestBody;
     const subject = typeof body.subject === 'string' && body.subject.trim() ? body.subject.trim() : 'Toán học';
-    const topic = typeof body.topic === 'string' && body.topic.trim() ? body.topic.trim() : 'Tổng ôn THPTQG';
+    const topic = typeof body.topic === 'string' && body.topic.trim() ? body.topic.trim() : 'Tổng hợp chương trình THPTQG 2025–2026';
     const grade = typeof body.grade === 'string' && body.grade.trim() ? body.grade.trim() : 'Lớp 12';
     const difficulty = body.difficulty || 'standard';
+    const examMode = body.examMode === 'topic_drill' ? 'topic_drill' : 'thptqg_full';
 
     const diffMap: Record<string, string> = {
       foundation: 'Nhận biết - Thông hiểu (Mục tiêu 7-8 điểm)',
-      standard: 'Thông hiểu - Vận dụng (Chuẩn đề thi THPTQG 8-9 điểm)',
-      advanced: 'Vận dụng - Vận dụng cao (Chinh phục 9+ điểm Đại học)',
+      standard: 'Chuẩn ma trận đề thi tốt nghiệp THPT Quốc Gia 2025-2026 (70% nền tảng + 30% vận dụng/vận dụng cao)',
+      advanced: 'Phân loại cao (Mục tiêu chinh phục 9+ Đại học)',
     };
 
-    const prompt = `Tạo một đề luyện tập mini gồm đúng 5 câu hỏi trắc nghiệm 4 lựa chọn (A, B, C, D) bám sát cấu trúc thi THPT Quốc Gia Việt Nam.\nMôn: ${subject} (${grade})\nChuyên đề: ${topic}\nMức độ: ${diffMap[difficulty] || diffMap.standard}\nĐảm bảo đáp án chính xác tuyệt đối và có lời giải thích ngắn gọn, dễ hiểu cho từng câu.`;
+    const isMath = subject === 'Toán học';
+    const isEnglish = subject === 'Tiếng Anh';
+
+    let prompt = '';
+    let defaultDuration = 50;
+    let defaultStructureLabel = '';
+    let scoringWeights = { mcqPoints: 0.25, shortAnswerPoints: 0.25 };
+
+    if (examMode === 'topic_drill') {
+      defaultDuration = 25;
+      defaultStructureLabel = '15 câu chuyên đề chọn lọc chuẩn THPTQG';
+      prompt = [
+        `Hãy biên soạn một đề luyện chuyên đề thực chiến gồm ĐÚNG 15 câu hỏi trắc nghiệm 4 lựa chọn (A, B, C, D) bám sát cấu trúc đề thi tốt nghiệp THPT Quốc Gia 2025–2026 (chương trình GDPT 2018).`,
+        `Môn: ${subject} (${grade})`,
+        `Trọng tâm chuyên đề: ${topic}`,
+        `Mức độ: ${diffMap[difficulty] || diffMap.standard}`,
+        'Đảm bảo phân hóa từ nhận biết đến vận dụng, kiểm tra kỹ toàn bộ phép tính, đáp án chính xác tuyệt đối và có lời giải ngắn gọn, rõ ràng cho từng câu.',
+        'Để mảng trueFalseQuestions và shortAnswerQuestions là mảng rỗng [].',
+      ].join('\n');
+    } else if (isEnglish) {
+      defaultDuration = 50;
+      defaultStructureLabel = '25 câu chuẩn cấu trúc Tiếng Anh THPTQG 2025–2026 (Điền từ, Sắp xếp, Đọc hiểu)';
+      prompt = [
+        `Hãy biên soạn một ĐỀ THI THỬ TỐT NGHIỆP THPT QUỐC GIA 2025–2026 MÔN TIẾNG ANH gồm ĐÚNG 25 câu trắc nghiệm 4 lựa chọn (A, B, C, D) bám sát cấu trúc thật của Bộ GD&ĐT:`,
+        '- Câu 1–6: Đọc điền thông báo/tờ rơi (ghi rõ đoạn văn vào trường passage của câu 1, sectionTitle cho câu 1).',
+        '- Câu 7–11: Sắp xếp đoạn hội thoại / lá thư / đoạn văn (5 câu chuẩn format a-b-c-d-e).',
+        '- Câu 12–16: Đọc điền cấu trúc câu hoàn chỉnh (ghi đoạn văn vào trường passage của câu 12).',
+        '- Câu 17–25: Đọc hiểu chuyên sâu 9 câu (ghi đoạn văn học thuật ~220 từ vào trường passage của câu 17, gồm từ vựng, đại từ thay thế, paraphrase, NOT true, suy luận, ý chính).',
+        `Chủ đề gợi ý lồng ghép: ${topic}. Mức độ: ${diffMap[difficulty] || diffMap.standard}.`,
+        'Giải thích đáp án bằng tiếng Việt rõ ràng. Để mảng trueFalseQuestions và shortAnswerQuestions là mảng rỗng [].',
+      ].join('\n');
+    } else {
+      const mcqCount = isMath ? 12 : 18;
+      defaultDuration = isMath ? 90 : 50;
+      scoringWeights = { mcqPoints: 0.25, shortAnswerPoints: isMath ? 0.5 : 0.25 };
+      defaultStructureLabel = `${mcqCount} Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Trả lời ngắn`;
+      prompt = [
+        `Hãy biên soạn một ĐỀ THI THỬ TỐT NGHIỆP THPT QUỐC GIA 2025–2026 HOÀN CHỈNH chuẩn cấu trúc 3 phần mới nhất của Bộ GD&ĐT Việt Nam (Chương trình GDPT 2018):`,
+        `Môn: ${subject} (${grade})`,
+        `Trọng tâm kiến thức: ${topic}`,
+        `Mức độ: ${diffMap[difficulty] || diffMap.standard}`,
+        `YÊU CẦU SỐ LƯỢNG CHÍNH XÁC:`,
+        `1. questions (PHẦN I - Nhiều lựa chọn A/B/C/D): ĐÚNG ${mcqCount} câu hỏi (mỗi câu 0,25 điểm), ghi sectionTitle ở câu 1.`,
+        `2. trueFalseQuestions (PHẦN II - Trắc nghiệm Đúng/Sai): ĐÚNG 4 câu hỏi bài toán thực tế/thí nghiệm/khảo sát, mỗi câu có ĐÚNG 4 ý a, b, c, d với giá trị boolean isTrue chính xác và lời giải thích chi tiết từng ý.`,
+        `3. shortAnswerQuestions (PHẦN III - Trả lời ngắn): ĐÚNG 6 câu hỏi tính toán có đáp số là một con số gọn gàng (nhập vào correctAnswer dưới dạng số thập phân dấu chấm, ví dụ "48" hoặc "2.45"), kèm đơn vị (unit) và lời giải rõ ràng.`,
+        'BẮT BUỘC tự kiểm tra lại toàn bộ phép tính toán học/vật lý/hóa học/sinh học trước khi xuất JSON để đáp án đúng tuyệt đối 100%.',
+      ].join('\n');
+    }
 
     try {
       const ai = getAiClient();
@@ -1299,7 +1348,7 @@ async function createServer() {
           model: MODEL_NAME,
           input: prompt,
           system_instruction:
-            'Bạn là giáo viên luyện thi Đại học THPTQG giàu kinh nghiệm. Trả về JSON đúng schema, kiểm tra kỹ đáp án toán học/khoa học trước khi xuất.',
+            'Bạn là chuyên gia ra đề thi tốt nghiệp THPT Quốc Gia của Bộ GD&ĐT Việt Nam theo chương trình GDPT 2018. Luôn xuất JSON hợp lệ đúng schema, câu hỏi chất lượng cao sát đề thi thật 2025-2026 và kiểm tra kỹ đáp án số học.',
           generation_config: { thinking_level: 'low' },
           store: false,
           response_format: {
@@ -1315,6 +1364,8 @@ async function createServer() {
                   items: {
                     type: 'object',
                     properties: {
+                      sectionTitle: { type: 'string' },
+                      passage: { type: 'string' },
                       question: { type: 'string' },
                       options: { type: 'array', items: { type: 'string' } },
                       correctIndex: { type: 'integer' },
@@ -1323,8 +1374,44 @@ async function createServer() {
                     required: ['question', 'options', 'correctIndex', 'explanation'],
                   },
                 },
+                trueFalseQuestions: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      prompt: { type: 'string' },
+                      statements: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            label: { type: 'string' },
+                            text: { type: 'string' },
+                            isTrue: { type: 'boolean' },
+                            explanation: { type: 'string' },
+                          },
+                          required: ['label', 'text', 'isTrue', 'explanation'],
+                        },
+                      },
+                    },
+                    required: ['prompt', 'statements'],
+                  },
+                },
+                shortAnswerQuestions: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      question: { type: 'string' },
+                      correctAnswer: { type: 'string' },
+                      unit: { type: 'string' },
+                      explanation: { type: 'string' },
+                    },
+                    required: ['question', 'correctAnswer', 'explanation'],
+                  },
+                },
               },
-              required: ['title', 'durationMinutes', 'questions'],
+              required: ['title', 'durationMinutes', 'questions', 'trueFalseQuestions', 'shortAnswerQuestions'],
             },
           },
         }),
@@ -1332,17 +1419,35 @@ async function createServer() {
 
       const rawJson = interaction.output_text?.trim();
       if (!rawJson) {
-        res.status(502).json({ error: 'Không tạo được đề luyện tập. Vui lòng thử lại.' });
+        res.status(502).json({ error: 'Không tạo được đề thi thử. Vui lòng thử lại.' });
         return;
       }
 
-      const parsed = JSON.parse(rawJson);
-      res.json({ quiz: parsed });
+      const parsed = JSON.parse(rawJson) as {
+        title?: string;
+        durationMinutes?: number;
+        questions?: unknown[];
+        trueFalseQuestions?: unknown[];
+        shortAnswerQuestions?: unknown[];
+      };
+      res.json({
+        quiz: {
+          ...parsed,
+          durationMinutes: parsed.durationMinutes || defaultDuration,
+          examCode: `Mã đề AI-${String(Math.floor(100 + Math.random() * 900))}`,
+          structureLabel: defaultStructureLabel,
+          scoringWeights,
+        },
+      });
     } catch (err) {
       const formatted = formatApiError(err);
       res.status(formatted.status).json({ error: formatted.message });
     }
   });
+
+  // Serve static uploads and public assets reliably in both dev and production
+  app.use('/uploads', express.static(UPLOADS_DIR));
+  app.use('/assets', express.static(ASSETS_DIR));
 
   const httpServer = http.createServer(app);
 
@@ -1361,9 +1466,26 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const indexFile = path.join(distPath, 'index.html');
     app.use(express.static(distPath, { index: false }));
-    app.get('/{*splat}', async (req, res) => {
-      const indexFile = path.join(distPath, 'index.html');
+
+    // Express 4 & 5 compatible SPA fallback (replaces Express 5-only '/{*splat}' that caused 'Cannot GET /')
+    app.use(async (req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        next();
+        return;
+      }
+      if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) {
+        next();
+        return;
+      }
+      if (!fs.existsSync(indexFile)) {
+        res
+          .status(503)
+          .type('text/plain; charset=utf-8')
+          .send('Chưa tìm thấy dist/index.html. Vui lòng chạy "npm run build" rồi khởi động lại PM2.');
+        return;
+      }
       let html = fs.readFileSync(indexFile, 'utf8');
       try {
         const cms = await storage.getCms();
@@ -1398,7 +1520,7 @@ async function createServer() {
       } catch {
         // Keep base index.html if CMS read fails
       }
-      res.type('text/html').send(html);
+      res.type('text/html; charset=utf-8').send(html);
     });
   }
 

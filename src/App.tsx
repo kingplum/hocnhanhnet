@@ -355,20 +355,22 @@ export default function App() {
               <img
                 src={cms.brand.logoImageUrl}
                 alt={`${cms.brand.namePrefix}${cms.brand.nameAccent}`}
-                className="h-8 w-auto object-contain notranslate"
+                className="h-10 sm:h-11 w-auto max-w-[220px] object-contain notranslate"
               />
             ) : (
-              <span
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0 notranslate"
-                style={{ backgroundColor: primaryColor }}
-              >
-                <IconResolver iconName={cms.brand.logoIcon || 'Zap'} className="w-5 h-5" color="#FFFFFF" />
-              </span>
+              <>
+                <span
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0 notranslate"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  <IconResolver iconName={cms.brand.logoIcon || 'Zap'} className="w-5 h-5" color="#FFFFFF" />
+                </span>
+                <span className="text-xl font-extrabold tracking-tight leading-none notranslate">
+                  <span style={{ color: primaryColor }}>{cms.brand.namePrefix}</span>
+                  <span style={{ color: cms.theme.accentOrange || '#F97316' }}>{cms.brand.nameAccent}</span>
+                </span>
+              </>
             )}
-            <span className="text-xl font-extrabold tracking-tight leading-none notranslate">
-              <span style={{ color: primaryColor }}>{cms.brand.namePrefix}</span>
-              <span style={{ color: cms.theme.accentOrange || '#F97316' }}>{cms.brand.nameAccent}</span>
-            </span>
           </button>
 
           {/* Zone 2: 5 Clean Single-Line Nav Links */}
@@ -606,7 +608,16 @@ export default function App() {
         style={footerStyle.containerStyle}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>{cms.brand.copyright}</p>
+          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+            {cms.brand.logoImageUrl && (
+              <img
+                src={cms.brand.logoImageUrl}
+                alt={`${cms.brand.namePrefix}${cms.brand.nameAccent}`}
+                className="h-8 w-auto object-contain notranslate shrink-0"
+              />
+            )}
+            <p>{cms.brand.copyright}</p>
+          </div>
           <div className="flex flex-wrap items-center gap-5 font-semibold text-slate-600">
             <button type="button" onClick={() => setActiveTab('formulas')} className="hover:text-emerald-700">
               Kho Công thức

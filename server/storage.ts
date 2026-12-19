@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { DEFAULT_CMS } from '../src/data/defaultCms.ts';
 import type {
   AdminProfile,
@@ -42,7 +43,8 @@ interface LocalDbSchema {
   autoPublisher: AutoPublisherState;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
+const __storageDir = path.dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = path.resolve(__storageDir, '..', '.data');
 const JSON_DB_PATH = path.join(DATA_DIR, 'hocnhanh-db.json');
 
 const DEFAULT_ADMIN_PROFILE: AdminProfile = {
@@ -433,17 +435,79 @@ class DualStorage {
     }
   }
 
+  private upgradeLegacyStubExams(cms: CmsData): { cms: CmsData; changed: boolean } {
+    let nextCms = cms;
+    let changed = false;
+
+    const legacyStubIds = new Set([
+      'exam-toan-2026',
+      'exam-ly-2026',
+      'exam-hoa-2026',
+      'exam-anh-2026',
+      'exam-toan-nangcao',
+    ]);
+    const hasLegacyStubs =
+      Array.isArray(nextCms.exams) &&
+      nextCms.exams.some((ex) => legacyStubIds.has(ex.id) && (ex.questions?.length || 0) < 10);
+
+    if (hasLegacyStubs) {
+      const customExams = nextCms.exams.filter(
+        (ex) => !legacyStubIds.has(ex.id) && ex.id !== 'exam-sinh-2026',
+      );
+      const upgradedExams = [...structuredClone(DEFAULT_CMS.exams), ...customExams].map((ex, idx) => ({
+        ...ex,
+        order: idx + 1,
+      }));
+      const upgradedPagination = {
+        ...nextCms.pagination,
+        lists: {
+          ...nextCms.pagination.lists,
+          exams: {
+            ...nextCms.pagination.lists.exams,
+            pageSize: Math.max(6, nextCms.pagination.lists.exams?.pageSize || 6),
+          },
+        },
+      };
+      nextCms = { ...nextCms, exams: upgradedExams, pagination: upgradedPagination };
+      changed = true;
+    }
+
+    // One-time migration to adopt the official HocNhanh logo on existing JSON/MySQL records
+    const existingMedia = Array.isArray(nextCms.media) ? nextCms.media : [];
+    const hasOfficialLogoAsset = existingMedia.some((m) => m.id === 'media-logo-hocnhanh');
+    if (!hasOfficialLogoAsset) {
+      const officialLogoItem = DEFAULT_CMS.media.find((m) => m.id === 'media-logo-hocnhanh');
+      const nextMedia = officialLogoItem ? [officialLogoItem, ...existingMedia] : existingMedia;
+      const nextBrand = {
+        ...nextCms.brand,
+        logoImageUrl: nextCms.brand?.logoImageUrl || DEFAULT_CMS.brand.logoImageUrl,
+      };
+      nextCms = { ...nextCms, brand: nextBrand, media: nextMedia };
+      changed = true;
+    }
+
+    return { cms: nextCms, changed };
+  }
+
   async getCms(): Promise<CmsData> {
     if (this.mode === 'mysql' && this.pool) {
       const [rows] = (await this.pool.execute('SELECT payload FROM hocnhanh_cms WHERE id = ?', [
         'main',
       ])) as [Array<{ payload: string }>, unknown];
       if (rows.length) {
-        return { ...structuredClone(DEFAULT_CMS), ...(JSON.parse(rows[0].payload) as Partial<CmsData>) };
+        const merged = { ...structuredClone(DEFAULT_CMS), ...(JSON.parse(rows[0].payload) as Partial<CmsData>) };
+        const { cms, changed } = this.upgradeLegacyStubExams(merged);
+        if (changed) await this.saveCms(cms);
+        return cms;
       }
       return structuredClone(DEFAULT_CMS);
     }
-    return this.readJson().cms;
+    const localCms = this.readJson().cms;
+    const { cms, changed } = this.upgradeLegacyStubExams(localCms);
+    if (changed) {
+      await this.saveCms(cms);
+    }
+    return cms;
   }
 
   async saveCms(cms: CmsData): Promise<CmsData> {

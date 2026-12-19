@@ -109,6 +109,28 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  sectionTitle?: string;
+  passage?: string;
+}
+
+export interface TrueFalseStatement {
+  label: 'a' | 'b' | 'c' | 'd';
+  text: string;
+  isTrue: boolean;
+  explanation: string;
+}
+
+export interface TrueFalseQuestion {
+  prompt: string;
+  statements: TrueFalseStatement[];
+}
+
+export interface ShortAnswerQuestion {
+  question: string;
+  correctAnswer: string;
+  acceptedAnswers?: string[];
+  unit?: string;
+  explanation: string;
 }
 
 export interface StudyArticleItem {
@@ -137,9 +159,17 @@ export interface MockExamItem {
   subject: SubjectName;
   grade: GradeLevel;
   year: string;
+  examCode?: string;
+  structureLabel?: string;
   durationMinutes: number;
   difficulty: 'Cơ bản' | 'Chuẩn THPTQG' | 'Vận dụng cao';
   questions: QuizQuestion[];
+  trueFalseQuestions?: TrueFalseQuestion[];
+  shortAnswerQuestions?: ShortAnswerQuestion[];
+  scoringWeights?: {
+    mcqPoints: number;
+    shortAnswerPoints: number;
+  };
   showOnHome: boolean;
   order: number;
 }

@@ -1,4 +1,10 @@
 import type { CmsData, ScheduleSlot, SectionStyleConfig, StudentGoal } from '../types/hocnhanh.ts';
+import { THPTQG_MATH_EXAM, THPTQG_PHYSICS_EXAM } from './thptqgExamsMathPhysics.ts';
+import {
+  THPTQG_BIOLOGY_EXAM,
+  THPTQG_CHEMISTRY_EXAM,
+  THPTQG_ENGLISH_EXAM,
+} from './thptqgExamsChemEngBio.ts';
 
 export const DEFAULT_SECTION_STYLE: SectionStyleConfig = {
   mode: 'default',
@@ -25,7 +31,7 @@ export const DEFAULT_CMS: CmsData = {
     tagline: 'Học nhanh - Nhớ lâu - Làm bài chuẩn',
     copyright: '© 2026 HocNhanh. Nền tảng mẹo học cấp 3, ôn thi Đại học và AI Gia Sư 24/7.',
     logoIcon: 'Zap',
-    logoImageUrl: '',
+    logoImageUrl: '/assets/aistudio/logo_hocnhanh_f117f445.png',
   },
   theme: {
     primaryColor: '#16A34A',
@@ -225,7 +231,7 @@ export const DEFAULT_CMS: CmsData = {
       },
       exams: {
         mode: 'pages',
-        pageSize: 4,
+        pageSize: 6,
         prevLabel: 'Trang trước',
         nextLabel: 'Trang sau',
         loadMoreLabel: 'Xem thêm đề thi',
@@ -656,193 +662,19 @@ export const DEFAULT_CMS: CmsData = {
     },
   ],
   exams: [
-    {
-      id: 'exam-toan-2026',
-      title: 'Đề thi thử THPTQG 2026 môn Toán (Trọng tâm 12)',
-      subject: 'Toán học',
-      grade: 'Lớp 12',
-      year: '2026',
-      durationMinutes: 15,
-      difficulty: 'Chuẩn THPTQG',
-      showOnHome: true,
-      order: 1,
-      questions: [
-        {
-          question: 'Hàm số y = x³ - 3x² + 2 nghịch biến trên khoảng nào sau đây?',
-          options: ['(-∞; 0)', '(0; 2)', '(2; +∞)', '(-∞; 2)'],
-          correctIndex: 1,
-          explanation: "Ta có y' = 3x² - 6x = 0 ⇔ x = 0 hoặc x = 2. Với a = 3 > 0, y' < 0 trên khoảng (0; 2).",
-        },
-        {
-          question: 'Nghiệm của phương trình 2^(x - 1) = 8 là:',
-          options: ['x = 2', 'x = 3', 'x = 4', 'x = 5'],
-          correctIndex: 2,
-          explanation: '2^(x - 1) = 2³ ⇔ x - 1 = 3 ⇔ x = 4.',
-        },
-        {
-          question: 'Nguyên hàm của hàm số f(x) = 3x² + 2x là:',
-          options: ['x³ + x² + C', '6x + 2 + C', 'x³ + 2x² + C', '3x³ + x² + C'],
-          correctIndex: 0,
-          explanation: '∫(3x² + 2x)dx = 3·(x³/3) + 2·(x²/2) + C = x³ + x² + C.',
-        },
-        {
-          question: 'Trong không gian Oxyz, vectơ pháp tuyến của mặt phẳng (P): 2x - y + 3z - 5 = 0 là:',
-          options: ['n = (2; 1; 3)', 'n = (2; -1; 3)', 'n = (2; -1; -5)', 'n = (-1; 3; -5)'],
-          correctIndex: 1,
-          explanation: 'Hệ số của x, y, z trong phương trình mặt phẳng chính là tọa độ vectơ pháp tuyến: (2; -1; 3).',
-        },
-        {
-          question: 'Tiệm cận ngang của đồ thị hàm số y = (3x + 1)/(x - 2) là đường thẳng:',
-          options: ['y = 2', 'x = 2', 'y = 3', 'y = -1/2'],
-          correctIndex: 2,
-          explanation: 'Giới hạn lim(x→±∞) (3x + 1)/(x - 2) = 3/1 = 3 ⇒ Tiệm cận ngang y = 3.',
-        },
-      ],
-    },
-    {
-      id: 'exam-ly-2026',
-      title: 'Đề thi thử THPTQG 2026 môn Vật lý (Dao động & Sóng)',
-      subject: 'Vật lý',
-      grade: 'Lớp 12',
-      year: '2026',
-      durationMinutes: 12,
-      difficulty: 'Chuẩn THPTQG',
-      showOnHome: true,
-      order: 2,
-      questions: [
-        {
-          question: 'Một vật dao động điều hòa với phương trình x = 6cos(4πt + π/3) (cm). Chu kỳ dao động của vật là:',
-          options: ['0,5 s', '1,0 s', '2,0 s', '0,25 s'],
-          correctIndex: 0,
-          explanation: 'Ta có ω = 4π rad/s ⇒ Chu kỳ T = 2π/ω = 2π/(4π) = 0,5 s.',
-        },
-        {
-          question: 'Tại nơi có gia tốc trọng trường g, một con lắc đơn chiều dài l dao động điều hòa với tần số góc là:',
-          options: ['ω = √(l/g)', 'ω = √(g/l)', 'ω = 2π√(l/g)', 'ω = 2π√(g/l)'],
-          correctIndex: 1,
-          explanation: 'Tần số góc con lắc đơn: ω = √(g/l).',
-        },
-        {
-          question: 'Trong sóng cơ, khoảng cách giữa hai điểm gần nhau nhất trên cùng một phương truyền sóng dao động cùng pha bằng:',
-          options: ['Một nửa bước sóng (λ/2)', 'Một phần tư bước sóng (λ/4)', 'Một bước sóng (λ)', 'Hai bước sóng (2λ)'],
-          correctIndex: 2,
-          explanation: 'Theo định nghĩa, bước sóng λ là khoảng cách ngắn nhất giữa hai điểm dao động cùng pha trên cùng phương truyền sóng.',
-        },
-        {
-          question: 'Đặt điện áp xoay chiều vào đoạn mạch RLC nối tiếp. Hiện tượng cộng hưởng điện xảy ra khi:',
-          options: ['R = Z_L', 'Z_L = Z_C', 'Z_L > Z_C', 'R = 0'],
-          correctIndex: 1,
-          explanation: 'Cộng hưởng xảy ra khi Z_L = Z_C (ω = 1/√(LC)), khi đó tổng trở đạt cực tiểu Z = R.',
-        },
-      ],
-    },
-    {
-      id: 'exam-hoa-2026',
-      title: 'Đề thi thử THPTQG 2026 môn Hóa học (Hữu cơ & Kim loại)',
-      subject: 'Hóa học',
-      grade: 'Lớp 12',
-      year: '2026',
-      durationMinutes: 12,
-      difficulty: 'Chuẩn THPTQG',
-      showOnHome: true,
-      order: 3,
-      questions: [
-        {
-          question: 'Công thức hóa học của etyl axetat là:',
-          options: ['HCOOC2H5', 'CH3COOCH3', 'CH3COOC2H5', 'C2H5COOCH3'],
-          correctIndex: 2,
-          explanation: 'Etyl là gốc -C2H5, axetat là gốc CH3COO- ⇒ CH3COOC2H5.',
-        },
-        {
-          question: 'Kim loại nào sau đây có tính dẫn điện tốt nhất ở điều kiện thường?',
-          options: ['Đồng (Cu)', 'Bạc (Ag)', 'Vàng (Au)', 'Nhôm (Al)'],
-          correctIndex: 1,
-          explanation: 'Thứ tự dẫn điện giảm dần: Ag > Cu > Au > Al > Fe.',
-        },
-        {
-          question: 'Chất nào sau đây thuộc loại đisaccarit?',
-          options: ['Glucozơ', 'Fructozơ', 'Saccarozơ', 'Tinh bột'],
-          correctIndex: 2,
-          explanation: 'Saccarozơ (C12H22O11) là đisaccarit cấu tạo từ 1 gốc α-glucozơ và 1 gốc β-fructozơ.',
-        },
-        {
-          question: 'Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?',
-          options: ['Anilin', 'Glyxin', 'Metylamin', 'Axit glutamic'],
-          correctIndex: 2,
-          explanation: 'Metylamin (CH3NH2) là amin no có tính bazơ mạnh hơn amoniac nên làm xanh quỳ tím.',
-        },
-      ],
-    },
-    {
-      id: 'exam-anh-2026',
-      title: 'Đề thi thử THPTQG 2026 môn Tiếng Anh (Ngữ pháp & Từ vựng)',
-      subject: 'Tiếng Anh',
-      grade: 'Lớp 12',
-      year: '2026',
-      durationMinutes: 10,
-      difficulty: 'Chuẩn THPTQG',
-      showOnHome: true,
-      order: 4,
-      questions: [
-        {
-          question: 'If she _____ harder last semester, she would have passed the scholarship test.',
-          options: ['studied', 'had studied', 'studies', 'would study'],
-          correctIndex: 1,
-          explanation: 'Câu điều kiện loại 3 diễn tả giả thiết trái quá khứ: If + S + had + V3/ed, S + would have + V3/ed.',
-        },
-        {
-          question: 'The students are looking forward _____ the university campus tour next Friday.',
-          options: ['to attend', 'attending', 'to attending', 'attend'],
-          correctIndex: 2,
-          explanation: 'Cấu trúc "look forward to + V-ing" (mong đợi làm gì).',
-        },
-        {
-          question: 'Not only _____ the math competition, but Minh also received a full scholarship.',
-          options: ['he won', 'did he win', 'won he', 'he did win'],
-          correctIndex: 1,
-          explanation: 'Đảo ngữ với "Not only" đứng đầu câu: Not only + trợ động từ + S + V.',
-        },
-        {
-          question: 'Choose the word CLOSEST in meaning to "crucial": Regular revision plays a crucial role in exam success.',
-          options: ['trivial', 'essential', 'optional', 'temporary'],
-          correctIndex: 1,
-          explanation: 'Crucial = essential (rất quan trọng, thiết yếu).',
-        },
-      ],
-    },
-    {
-      id: 'exam-toan-nangcao',
-      title: 'Đề luyện Vận dụng cao Toán 12 (Chinh phục 9+ Đại học)',
-      subject: 'Toán học',
-      grade: 'Lớp 12',
-      year: '2026',
-      durationMinutes: 15,
-      difficulty: 'Vận dụng cao',
-      showOnHome: true,
-      order: 5,
-      questions: [
-        {
-          question: 'Số giá trị nguyên của tham số m để hàm số y = (1/3)x³ - mx² + (m + 6)x + 1 đồng biến trên R là:',
-          options: ['4', '5', '6', '7'],
-          correctIndex: 2,
-          explanation: "y' = x² - 2mx + (m + 6) ≥ 0 ∀x ∈ R ⇔ Δ' = m² - m - 6 ≤ 0 ⇔ -2 ≤ m ≤ 3 ⇒ Có 6 giá trị nguyên (-2, -1, 0, 1, 2, 3).",
-        },
-        {
-          question: 'Cho log₂(3) = a. Khi đó log₆(18) tính theo a bằng:',
-          options: ['(2a + 1)/(a + 1)', '(a + 2)/(a + 1)', '(2a - 1)/(a + 1)', '2a/(a + 1)'],
-          correctIndex: 0,
-          explanation: 'log₆(18) = log₂(2·3²) / log₂(2·3) = (1 + 2a)/(1 + a).',
-        },
-        {
-          question: 'Tích phân I = ∫(từ 0 đến 1) e^(2x) dx bằng:',
-          options: ['e² - 1', '(e² - 1)/2', '2(e² - 1)', 'e²/2'],
-          correctIndex: 1,
-          explanation: 'Nguyên hàm của e^(2x) là (1/2)e^(2x). Thay cận 0 đến 1 được (e² - 1)/2.',
-        },
-      ],
-    },
+    THPTQG_MATH_EXAM,
+    THPTQG_PHYSICS_EXAM,
+    THPTQG_CHEMISTRY_EXAM,
+    THPTQG_ENGLISH_EXAM,
+    THPTQG_BIOLOGY_EXAM,
   ],
   media: [
+    {
+      id: 'media-logo-hocnhanh',
+      name: 'Logo HocNhanh chính thức',
+      url: '/assets/aistudio/logo_hocnhanh_f117f445.png',
+      createdAt: '2026-12-18',
+    },
     {
       id: 'media-design-ref',
       name: 'HocNhanh Reference Layout',
