@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { resolveGeminiApiKey } from './server/loadEnv.ts';
 import crypto from 'crypto';
 import express from 'express';
 import fs from 'fs';
@@ -55,7 +55,7 @@ function escapeHtml(value: string): string {
 }
 
 function getAiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     throw new Error('MISSING_API_KEY');
   }
@@ -70,13 +70,15 @@ function formatApiError(err: unknown): { status: number; message: string } {
   if (raw.includes('MISSING_API_KEY')) {
     return {
       status: 503,
-      message: 'Hệ thống AI chưa được cấu hình khóa API. Vui lòng kiểm tra GEMINI_API_KEY trong Settings > Secrets.',
+      message:
+        'Hệ thống AI chưa nhận được GEMINI_API_KEY. Hãy kiểm tra file .env nằm cùng thư mục server.ts (dạng GEMINI_API_KEY=AIza...) rồi khởi động lại PM2 (--update-env), hoặc kiểm tra Settings > Secrets.',
     };
   }
   if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED') || raw.includes('403')) {
     return {
       status: 403,
-      message: 'Khóa Gemini API không hợp lệ hoặc không có quyền truy cập. Vui lòng kiểm tra trong Settings > Secrets.',
+      message:
+        'Khóa Gemini API không hợp lệ hoặc không có quyền truy cập. Vui lòng kiểm tra lại GEMINI_API_KEY trong file .env hoặc Settings > Secrets.',
     };
   }
   if (raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429')) {
@@ -322,7 +324,11 @@ async function createServer() {
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', storageMode: storage.getMode() });
+    res.json({
+      status: 'ok',
+      storageMode: storage.getMode(),
+      aiConfigured: Boolean(resolveGeminiApiKey()),
+    });
   });
 
   // Public CMS endpoint (NEVER exposes private admin auth, SMTP secrets, or inquiries)
